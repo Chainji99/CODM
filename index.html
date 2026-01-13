@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODM Ultimate Weapon Wheel</title>
+    <style>
+        :root {
+            --primary: #f39c12;
+            --bg: #0f0f0f;
+            --card: #1e1e1e;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        h1 { color: var(--primary); text-transform: uppercase; margin-bottom: 5px; }
+        p.subtitle { color: #888; margin-bottom: 25px; font-size: 0.9rem; }
+
+        .wheel-box {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            margin-bottom: 30px;
+        }
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #222;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid var(--primary);
+            z-index: 20;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+        }
+
+        .display-panel {
+            background: var(--card);
+            padding: 20px 40px;
+            border-radius: 10px;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+        }
+        #result {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(243, 156, 18, 0.3);
+        }
+        button {
+            background: var(--primary);
+            color: black;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+        button:hover { transform: scale(1.05); background: #ffae1a; }
+        button:active { transform: scale(0.95); }
+        button:disabled { background: #444; color: #888; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <h1>CODM WEAPON WHEEL</h1>
+    <p class="subtitle"> (AR, SMG, Sniper, LMG, Shotgun, Marksman)</p>
+    
+    <div class="wheel-box">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="800" height="800"></canvas>
+    </div>
+
+    <div class="display-panel">
+        <div id="result">READY TO SPIN</div>
+        <button id="spinBtn">START SPIN</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultText = document.getElementById('result');
+
+
+        const weapons = [
+
+            "Type 25", "M16", "AK117", "AK-47", "ASM10", "M4", "BK57", "LK24", "ICR-1", "Man-O-War", "KN-44", "HBRa3", "DR-H", "Peacekeeper MK2", "AS VAL", "FR .556", "CR-56 AMAX", "M13", "Swordfish", "Kilo 141", "AK417", "Oden", "Krig 6", "EM2", "Maddox", "FFAR 1", "Grau 5.56", "Type 19", "BP50", "LAG 53", "USS 9",
+
+            "RUS-79U", "Chicom", "PDW-57", "Razorback", "MSMC", "HG 40", "Pharo", "GKS", "Cordite", "QQ9", "Fennec", "AGR 556", "QXR", "PP19 Bizon", "AS MC", "MX9", "CBR4", "PPSh-41", "MAC-10", "KSP 45", "Switchblade X9", "LAPA", "OTs 9", "Striker 45", "CX-9", "TEC-9", "ISO","VMP",
+            
+            "DLQ", "M21 EBR", "Arctic .50", "XPR-50", "Locus", "Outlaw", "NA-45", "Rytec AMR", "SVD", "Koshka", "ZRG 20mm", "LW3-Tundra",
+
+            "S36", "UL736", "RPD", "M4LMG", "Chopper", "Holger 26", "Hades", "PKM", "Dingo", "Bruen MK9", "MG42",
+
+            "BY15", "HS2126", "HS0405", "Striker", "KRM-262", "Echo", "JAK-12", "R9-0", "Argus",
+
+            "Kilo Bolt-Action", "SKS", "SP-R 208", "MK2 Carbine"
+        ];
+
+        const colors = ["#111", "#222", "#1a1a1a", "#333"];
+        let currentRotation = 0;
+
+        function drawWheel() {
+            const numSegments = weapons.length;
+            const angle = 2 * Math.PI / numSegments;
+            const centerX = 400;
+            const centerY = 400;
+            const radius = 400;
+
+            for (let i = 0; i < numSegments; i++) {
+                ctx.beginPath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, i * angle, (i + 1) * angle);
+                ctx.fill();
+                
+                // เส้นแบ่งช่อง
+                ctx.strokeStyle = "#444";
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+
+                // วาดชื่อปืน
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(i * angle + angle / 2);
+                ctx.fillStyle = i % 2 === 0 ? "#f39c12" : "white";
+                ctx.font = "bold 10px Arial"; // ตัวอักษรเล็กเพื่อให้จุได้ครบ
+                ctx.textAlign = "right";
+                ctx.fillText(weapons[i], radius - 20, 5);
+                ctx.restore();
+            }
+        }
+
+        function spinWheel() {
+            spinBtn.disabled = true;
+            resultText.innerText = "SPINNING...";
+            resultText.style.color = "white";
+
+            const spinAngle = Math.floor(Math.random() * 360) + 5000; 
+            currentRotation += spinAngle;
+
+            canvas.style.transition = "transform 5s cubic-bezier(0.1, 0, 0.1, 1)";
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                spinBtn.disabled = false;
+                const actualRotation = currentRotation % 360;
+                const numSegments = weapons.length;
+                const anglePerSegment = 360 / numSegments;
+                
+                // ปรับจูนตำแหน่งหยุด (ลูกศรอยู่ด้านบนคือ 270 องศาในระบบ canvas)
+                let winningIndex = Math.floor((360 - (actualRotation % 360) + 270) % 360 / anglePerSegment);
+                winningIndex = winningIndex % numSegments;
+
+                resultText.innerText = weapons[winningIndex];
+                resultText.style.color = "#f39c12";
+            }, 5000);
+        }
+
+        drawWheel();
+        spinBtn.addEventListener('click', spinWheel);
+    </script>
+</body>
+</html>
